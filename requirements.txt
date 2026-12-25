@@ -1,0 +1,16 @@
+earthengine-api
+numpy
+pandas
+pyarrow
+xarray
+geopandas
+shapely
+pyproj
+scikit-learn
+streamlit
+folium
+streamlit-folium
+plotly
+python-dotenv
+pytest
+ruff

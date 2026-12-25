@@ -1,0 +1,13 @@
+# Fuentes
+
+| Uso | ID en Earth Engine | Bandas |
+|---|---|---|
+| CH4 regional | COPERNICUS/S5P/OFFL/L3_CH4 | CH4_column_volume_mixing_ratio_dry_air_bias_corrected (ppb) |
+| Detalle | COPERNICUS/S2_HARMONIZED | B11, B12 |
+| Viento | ECMWF/ERA5_LAND/HOURLY | u_component_of_wind_10m, v_component_of_wind_10m |
+
+- L3_CH4 es una conversión por órbita; revisar en el catálogo el filtro de calidad ya aplicado.
+- Si hay varias órbitas en un día, combinarlas antes de calcular.
+- Infraestructura (pozos, plantas, ductos): fuente oficial abierta [A CONFIRMAR]; guardar fecha y licencia.
+- Validación externa opcional: UNEP IMEO, Carbon Mapper, EMIT.
+- SAOCOM es radar y no mide metano.
