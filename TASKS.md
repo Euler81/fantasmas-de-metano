@@ -4,7 +4,8 @@
 - [ ] Confirmar acceso a Earth Engine
 ## Fase 1: datos
 - [x] Estructura, config y dependencias; congelar versiones probadas
-- [ ] Ingesta TROPOMI y exportación de una muestra real a data/sample
+- [x] Ingesta TROPOMI y exportación de una muestra real a data/sample
+- [ ] Probar la combinación de órbitas sobre el código real (la prueba actual solo ejercita numpy)
 - [ ] src/pipeline.py con --source sample|remote
 ## Fase 2: análisis
 - [ ] Grilla, anomalías y persistencia (test: pico sintético, NaN, MAD = 0)

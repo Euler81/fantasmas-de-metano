@@ -63,8 +63,8 @@ def test_valores_por_defecto(monkeypatch: pytest.MonkeyPatch) -> None:
     assert config.AOI_MAX_LON == -67.0
     assert config.AOI_MIN_LAT == -40.0
     assert config.AOI_MAX_LAT == -37.0
-    assert config.DATE_START == "2025-11-01"
-    assert config.DATE_END == "2026-11-01"
+    assert config.DATE_START == "2025-12-01"
+    assert config.DATE_END == "2026-12-01"
     assert config.GRID_RES_DEG == 0.1
     assert config.Z_THRESHOLD == 2.0
     assert config.MIN_OBS == 20

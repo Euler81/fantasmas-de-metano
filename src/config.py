@@ -77,8 +77,8 @@ if AOI_MIN_LAT >= AOI_MAX_LAT:
     )
 
 # Período de análisis
-DATE_START = _get_str("DATE_START", "2025-11-01")
-DATE_END = _get_str("DATE_END", "2026-11-01")
+DATE_START = _get_str("DATE_START", "2025-12-01")
+DATE_END = _get_str("DATE_END", "2026-12-01")
 
 try:
     DATE_START_PARSED = datetime.strptime(DATE_START, "%Y-%m-%d").date()

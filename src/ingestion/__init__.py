@@ -1,0 +1,1 @@
+"""Paquete de ingesta: Earth Engine y lectura de muestra."""
