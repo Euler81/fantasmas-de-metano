@@ -7,7 +7,7 @@
 Datos satelitales, IA y geoinformática para decidir **dónde mirar primero**.
 
 ![Estado](https://img.shields.io/badge/estado-en%20desarrollo-orange)
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Python](https://img.shields.io/badge/python-3.13-blue)
 ![Desafío](https://img.shields.io/badge/Innovat%C3%B3n-Space-8A2BE2)
 
 [El problema](#-el-problema) · [La propuesta](#-la-propuesta) · [Cómo funciona](#-cómo-funciona) · [Hoja de ruta](#️-hoja-de-ruta) · [Instalación](#-instalación)
@@ -77,6 +77,8 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
 ```
+
+Probado con Python 3.13.
 
 El pipeline y el tablero están en desarrollo. Sus comandos previstos figuran en [AGENTS.md](AGENTS.md).
 

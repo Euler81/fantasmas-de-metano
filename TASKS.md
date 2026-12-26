@@ -3,7 +3,7 @@
 - [ ] Revisar bases (fecha, formato, criterios, datos provistos)
 - [ ] Confirmar acceso a Earth Engine
 ## Fase 1: datos
-- [ ] Estructura, config y dependencias; congelar versiones probadas
+- [x] Estructura, config y dependencias; congelar versiones probadas
 - [ ] Ingesta TROPOMI y exportación de una muestra real a data/sample
 - [ ] src/pipeline.py con --source sample|remote
 ## Fase 2: análisis
