@@ -50,6 +50,28 @@ class Grilla:
         )
 
 
+def promediar_puntos_por_celda(
+    puntos: list[tuple[float, float, float]],
+    grilla: Grilla,
+) -> np.ndarray:
+    """Función pura que promedia todos los puntos (lat, lon, valor) que caen en la misma celda de la grilla.
+
+    Devuelve una matriz 2D con los promedios y NaN donde no hay observaciones.
+    """
+    acumulador: dict[tuple[int, int], list[float]] = {}
+    for lat, lon, val in puntos:
+        if not grilla.contiene(lat, lon):
+            continue
+        fila = int((grilla.lat_max - lat) / grilla.res_deg)
+        col = int((lon - grilla.lon_min) / grilla.res_deg)
+        if 0 <= fila < grilla.n_filas and 0 <= col < grilla.n_columnas:
+            acumulador.setdefault((fila, col), []).append(float(val))
+
+    matriz = np.full((grilla.n_filas, grilla.n_columnas), np.nan, dtype=float)
+    for (fila, col), valores in acumulador.items():
+        if valores:
+            matriz[fila, col] = float(np.mean(valores))
+    return matriz
 def armar_dataframe_grilla(
     datos_por_fecha: dict[date, np.ndarray],
     grilla: Grilla,
@@ -86,3 +108,4 @@ def armar_dataframe_grilla(
             )
 
     return pd.DataFrame(registros)
+

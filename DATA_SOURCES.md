@@ -8,6 +8,8 @@
 
 - L3_CH4 es una conversión por órbita; revisar en el catálogo el filtro de calidad ya aplicado.
 - Si hay varias órbitas en un día, combinarlas antes de calcular.
+- **Cobertura y huecos temporales**: En el área de estudio (Cuenca Neuquina), octubre de 2026 registra solo 9 de 31 días con píxeles válidos (causa no determinada por nubosidad, calidad o filtrado de órbita). Esta limitación de cobertura espacial/temporal debe reflejarse y visualizarse claramente en el tablero.
 - Infraestructura (pozos, plantas, ductos): fuente oficial abierta [A CONFIRMAR]; guardar fecha y licencia.
+
 - Validación externa opcional: UNEP IMEO, Carbon Mapper, EMIT.
 - SAOCOM es radar y no mide metano.

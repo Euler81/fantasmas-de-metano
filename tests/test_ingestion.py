@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 from datetime import date
+from unittest.mock import patch
 
 import numpy as np
 
-from src.ingestion.earth_engine import _rango_mes
-from src.ingestion.grilla import Grilla, armar_dataframe_grilla
+from src.ingestion.earth_engine import _matriz_por_fecha, _rango_mes
+from src.ingestion.grilla import (
+    Grilla,
+    armar_dataframe_grilla,
+    promediar_puntos_por_celda,
+)
 
 
 def test_rango_mes_excluye_fin():
@@ -60,5 +65,84 @@ def test_promedio_orbitas_superpuestas_y_grilla():
     assert len(df) == 2
     assert set(df["xch4_ppb"]) == {1820.0}
     assert not (df["xch4_ppb"] == 0.0).any()
+
+
+def test_promediar_puntos_por_celda_pura():
+    """Prueba unitaria pura de promediar_puntos_por_celda sin Earth Engine."""
+    g = Grilla(res_deg=1.0, lat_min=-40.0, lat_max=-38.0, lon_min=-70.0, lon_max=-68.0)
+    # lat_max = -38.0. Fila 0 abarca lat entre -39.0 y -38.0. Col 0 abarca lon entre -70.0 y -69.0.
+    puntos = [
+        (-38.5, -69.5, 1800.0),
+        (-38.5, -69.5, 1820.0),  # promedio en celda (0,0) = 1810.0
+        (-39.5, -67.5, 1900.0),  # fuera de AOI (lon -67.5 está fuera de lon_max=-68.0)
+        (-35.0, -69.5, 9999.0),  # fuera de AOI, debe ignorarse
+    ]
+    matriz = promediar_puntos_por_celda(puntos, g)
+    assert matriz[0, 0] == 1810.0
+    assert np.isnan(matriz[0, 1])
+    assert np.isnan(matriz[1, 0])
+    assert np.isnan(matriz[1, 1])
+
+
+
+
+def test_seleccion_area_y_combinacion_orbitas_ee_simulado():
+    """Prueba la selección del área y combinación de órbitas llamando al código real con EE simulado."""
+
+    class MockImage:
+        def __init__(self, id_str):
+            pass
+
+        def select(self, band):
+            return self
+
+        def sample(self, region, scale, geometries):
+            class DummySample:
+                def getInfo(self):
+                    return {
+                        "features": [
+                            {
+                                "geometry": {"coordinates": [-68.75, -38.5]},
+                                "properties": {"CH4_column_volume_mixing_ratio_dry_air_bias_corrected": 1850.0},
+                            }
+                        ]
+                    }
+            return DummySample()
+
+    class MockImageCollection:
+        def __init__(self, name):
+            self.name = name
+            self._items = [
+                {"id": "img1", "properties": {"system:time_start": 1790900000000}},
+                {"id": "img2", "properties": {"system:time_start": 1790900000000}},
+            ]
+
+        def filterDate(self, start, end):
+            return self
+
+        def filterBounds(self, geom):
+            return self
+
+        def size(self):
+            class DummyInt:
+                def getInfo(self):
+                    return 2
+            return DummyInt()
+
+        def getInfo(self):
+            return self._items
+
+        def toList(self, size):
+            return self
+
+        def mean(self):
+            return self
+
+    with patch("src.ingestion.earth_engine.ee.Image", MockImage):
+        grilla = Grilla(res_deg=1.0, lat_min=-40.0, lat_max=-38.0, lon_min=-70.0, lon_max=-68.0)
+        col_mock = MockImageCollection("TEST")
+        res = _matriz_por_fecha(col_mock, grilla, None)
+        assert len(res) == 1
+        assert not np.isnan(next(iter(res.values()))).all()
 
 
