@@ -8,6 +8,7 @@ inválido lanza un error claro que indica la variable y el valor recibido.
 from __future__ import annotations
 
 import os
+from datetime import datetime
 
 from dotenv import load_dotenv
 
@@ -79,7 +80,20 @@ if AOI_MIN_LAT >= AOI_MAX_LAT:
 DATE_START = _get_str("DATE_START", "2025-11-01")
 DATE_END = _get_str("DATE_END", "2026-11-01")
 
-if DATE_START >= DATE_END:
+try:
+    DATE_START_PARSED = datetime.strptime(DATE_START, "%Y-%m-%d").date()
+except (TypeError, ValueError):
+    raise ConfigError(
+        f"Variable de entorno inválida DATE_START={DATE_START!r}: se esperaba una fecha AAAA-MM-DD."
+    ) from None
+try:
+    DATE_END_PARSED = datetime.strptime(DATE_END, "%Y-%m-%d").date()
+except (TypeError, ValueError):
+    raise ConfigError(
+        f"Variable de entorno inválida DATE_END={DATE_END!r}: se esperaba una fecha AAAA-MM-DD."
+    ) from None
+
+if DATE_START_PARSED >= DATE_END_PARSED:
     raise ConfigError(
         f"DATE_START={DATE_START} debe ser anterior a DATE_END={DATE_END}."
     )

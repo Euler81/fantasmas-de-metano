@@ -52,6 +52,9 @@ def _reload() -> None:
 def test_valores_por_defecto(monkeypatch: pytest.MonkeyPatch) -> None:
     """Si no hay variables de entorno, se usan los valores por defecto."""
     _limpiar_env(monkeypatch)
+    # Forzar EE_PROJECT vacío para que load_dotenv() (override=False) no lo
+    # recargue desde un .env local que pudiera tenerlo definido.
+    monkeypatch.setenv("EE_PROJECT", "")
     _reload()
 
     assert config.DATA_SOURCE == "sample"
@@ -152,6 +155,26 @@ def test_date_start_anterior_a_date_end(monkeypatch: pytest.MonkeyPatch) -> None
         _reload()
     assert "DATE_START" in str(exc.value)
     assert "DATE_END" in str(exc.value)
+
+
+def test_fecha_invalida_formato(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DATE_START con formato inválido lanza ValueError."""
+    _limpiar_env(monkeypatch)
+    monkeypatch.setenv("DATE_START", "01-01-2026")
+    with pytest.raises(ValueError) as exc:
+        _reload()
+    assert "DATE_START" in str(exc.value)
+    assert "AAAA-MM-DD" in str(exc.value)
+
+
+def test_fecha_inexistente(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DATE_START con fecha inexistente lanza ValueError."""
+    _limpiar_env(monkeypatch)
+    monkeypatch.setenv("DATE_START", "2025-02-30")
+    with pytest.raises(ValueError) as exc:
+        _reload()
+    assert "DATE_START" in str(exc.value)
+    assert "AAAA-MM-DD" in str(exc.value)
 
 
 def test_grid_res_deg_positivo(monkeypatch: pytest.MonkeyPatch) -> None:
