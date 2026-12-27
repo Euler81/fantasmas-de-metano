@@ -15,7 +15,7 @@ zones (una fila por celda y período): cell_id, n_obs, intensity, persistence, c
 - z = anomaly_ppb / (1.4826 * MAD). Si MAD = 0 o hay pocos datos, NaN.
 - Día anómalo: z > Z_THRESHOLD
 - persistence = días anómalos / días válidos
-- intensity = mediana de z en días anómalos, recortada a [0, 5] y dividida por 5 (0 si no hay)
+- intensity = mediana de z en días anómalos, recortada a [0, 5] y dividida por 5 (0 si no hay, o si hay menos de MIN_ANOMALOUS_DAYS días anómalos). Supuesto no validado.
 - coverage = días válidos / días entre la primera y última fecha de los datos, incluidas.
 - infra_proximity = max(0, 1 - distancia_km / 20)
 - score = 0.35*intensity + 0.35*persistence + 0.20*coverage + 0.10*infra_proximity

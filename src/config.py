@@ -24,6 +24,9 @@ def _get_str(key: str, default: str | None = None) -> str | None:
     return os.getenv(key, default)
 
 
+MIN_ANOMALOUS_DAYS = 3
+
+
 def _get_float(key: str, default: float) -> float:
     """Devuelve float o default si falta la variable; error si está mal formada."""
     raw = os.getenv(key)

@@ -43,3 +43,23 @@ def test_ranking_excluye_insuficientes():
     res = calcular_ranking(daily, zonas, 2.0)
     assert len(res) == 1
     assert res.iloc[0]["cell_id"] == 1
+def test_ranking_min_days():
+    dates = pd.date_range("2026-01-01", periods=10)
+    # Celda 1: 3 días anómalos (pasa)
+    # Celda 2: 2 días anómalos (no pasa)
+    daily = pd.DataFrame({
+        "cell_id": [1]*3 + [2]*2,
+        "date": list(dates[:3]) + list(dates[:2]),
+        "z": [5.0]*5
+    })
+    zonas = pd.DataFrame({
+        "cell_id": [1, 2],
+        "n_obs": [10, 10],
+        "persistence": [0.3, 0.2],
+        "datos_suficientes": [True, True]
+    })
+    res = calcular_ranking(daily, zonas, 2.0)
+    
+    assert res.loc[res["cell_id"]==1, "intensity"].iloc[0] == 1.0
+    assert res.loc[res["cell_id"]==2, "intensity"].iloc[0] == 0.0
+
