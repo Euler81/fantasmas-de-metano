@@ -6,7 +6,7 @@
 - [x] Estructura, config y dependencias; congelar versiones probadas
 - [x] Ingesta TROPOMI y exportación de una muestra real a data/sample
 - [x] Probar la combinación de órbitas sobre el código real (con simulación de Earth Engine)
-- [ ] src/pipeline.py con --source sample|remote
+- [x] src/pipeline.py con --source sample|remote
 ## Fase 2: análisis
 - [ ] Grilla, anomalías y persistencia (test: pico sintético, NaN, MAD = 0)
 - [ ] Ranking (test: puntaje entre 0 y 1, celdas sin datos excluidas)
