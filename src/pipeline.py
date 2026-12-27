@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 import logging
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -26,14 +26,14 @@ def procesar_datos(source: str, start: date, end: date) -> None:
     if source == "remote":
         # Descarga a data/raw
         out_dir = RAW_DIR
-        descargar_rango(start, end, out_dir=out_dir)
-        source_dir = out_dir
+        reporte = descargar_rango(start, end, out_dir=out_dir)
+        source_dir = [Path(reporte["archivo"])]
     else:
         # Usa data/sample
-        source_dir = SAMPLE_DIR
+        source_dir = list(SAMPLE_DIR.glob("*.parquet"))
 
     # Leer parquet
-    files = list(source_dir.glob("*.parquet"))
+    files = source_dir
     if not files:
         logger.error(f"No se encontraron archivos .parquet en {source_dir}")
         return
@@ -66,6 +66,18 @@ def procesar_datos(source: str, start: date, end: date) -> None:
     if len(valid_data) < len(data):
         logger.warning(f"Se descartaron {len(data) - len(valid_data)} registros fuera del rango solicitado.")
 
+    # Verificar cobertura de fechas
+    if valid_data.empty:
+        logger.warning(f"No hay datos para el período pedido: {start} a {end}")
+    else:
+        desde = valid_data["date"].min()
+        hasta = valid_data["date"].max()
+        if desde > start or hasta < end - timedelta(days=1):
+            logger.warning(
+                f"Cobertura parcial. Pedido: {start} a {end}. "
+                f"Disponible: {desde} a {hasta}"
+            )
+
     # Guardar en processed
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     out_file = PROCESSED_DIR / f"processed_{start.strftime('%Y%m%d')}_{end.strftime('%Y%m%d')}.parquet"
@@ -74,6 +86,7 @@ def procesar_datos(source: str, start: date, end: date) -> None:
     logger.info("Pipeline completado.")
     logger.info(f"Fuente: {source}")
     logger.info(f"Filas: {len(valid_data)}")
+    logger.info(f"Fechas con datos: {valid_data['date'].nunique()}")
     logger.info(f"Rango fechas: {valid_data['date'].min()} a {valid_data['date'].max()}")
     logger.info(f"Celdas únicas: {valid_data['cell_id'].nunique()}")
 

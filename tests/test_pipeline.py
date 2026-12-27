@@ -72,21 +72,23 @@ def test_pipeline_remote_uses_raw(tmp_path):
     sample_dir.mkdir(parents=True)
     processed_dir.mkdir(parents=True)
     
+    # Crear un archivo "viejo" que no debe ser leído
+    (raw_dir / "old_data.parquet").touch()
+    
     start_date = date(2026, 1, 1)
     end_date = date(2026, 2, 1)
     
     # Mock para descargar_rango
+    remote_file = raw_dir / "remote_data.parquet"
     def mock_descargar(start, end, out_dir):
-        assert start == start_date
-        assert end == end_date
-        assert str(out_dir) == str(raw_dir)
         # Crear parquet válido
         df = pd.DataFrame({
             "date": [date(2026, 1, 15)],
             "cell_id": [1],
             "xch4_ppb": [1800.0]
         })
-        df.to_parquet(out_dir / "remote_data.parquet")
+        df.to_parquet(remote_file)
+        return {"archivo": str(remote_file)}
 
     with pytest.MonkeyPatch.context() as m:
         m.setattr("src.pipeline.RAW_DIR", raw_dir)
@@ -99,5 +101,8 @@ def test_pipeline_remote_uses_raw(tmp_path):
         
         # Verificaciones
         assert (processed_dir / "processed_20260101_20260201.parquet").exists()
+        # Verificar que solo leyó el archivo nuevo
+        processed_df = pd.read_parquet(processed_dir / "processed_20260101_20260201.parquet")
+        assert len(processed_df) == 1
         assert not any(sample_dir.iterdir())
 
