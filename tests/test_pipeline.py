@@ -1,3 +1,4 @@
+import logging
 from datetime import date
 
 import pandas as pd
@@ -44,18 +45,59 @@ def test_pipeline_fails_on_duplicates(tmp_path):
         with pytest.raises(ValueError, match="Datos duplicados encontrados"):
             procesar_datos("sample", date(2026, 1, 1), date(2027, 1, 1))
 
+def test_pipeline_warns_on_partial_coverage(tmp_path, caplog):
+    sample_dir = tmp_path / "data" / "sample"
+    sample_dir.mkdir(parents=True)
+    processed_dir = tmp_path / "data" / "processed"
+    
+    df = pd.DataFrame({
+        "date": [date(2026, 1, 15)],
+        "cell_id": [1],
+        "xch4_ppb": [1800.0]
+    })
+    df.to_parquet(sample_dir / "test.parquet")
+    
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr("src.pipeline.SAMPLE_DIR", sample_dir)
+        m.setattr("src.pipeline.PROCESSED_DIR", processed_dir)
+        with caplog.at_level(logging.WARNING):
+            procesar_datos("sample", date(2026, 1, 1), date(2026, 2, 1))
+            assert "Cobertura parcial" in caplog.text
+
 def test_pipeline_remote_uses_raw(tmp_path):
     raw_dir = tmp_path / "data" / "raw"
-    sample_dir = tmp_path / "data" / "sample" # Debe quedar vacío
+    sample_dir = tmp_path / "data" / "sample"
+    processed_dir = tmp_path / "data" / "processed"
+    raw_dir.mkdir(parents=True)
     sample_dir.mkdir(parents=True)
+    processed_dir.mkdir(parents=True)
     
-    # Simular descarga con patch
+    start_date = date(2026, 1, 1)
+    end_date = date(2026, 2, 1)
+    
+    # Mock para descargar_rango
+    def mock_descargar(start, end, out_dir):
+        assert start == start_date
+        assert end == end_date
+        assert str(out_dir) == str(raw_dir)
+        # Crear parquet válido
+        df = pd.DataFrame({
+            "date": [date(2026, 1, 15)],
+            "cell_id": [1],
+            "xch4_ppb": [1800.0]
+        })
+        df.to_parquet(out_dir / "remote_data.parquet")
+
     with pytest.MonkeyPatch.context() as m:
         m.setattr("src.pipeline.RAW_DIR", raw_dir)
         m.setattr("src.pipeline.SAMPLE_DIR", sample_dir)
+        m.setattr("src.pipeline.PROCESSED_DIR", processed_dir)
+        m.setattr("src.pipeline.descargar_rango", mock_descargar)
         
-        with pytest.MonkeyPatch.context() as m2:
-            m2.setattr("src.pipeline.descargar_rango", lambda start, end, out_dir: (raw_dir / "test.parquet").touch())
-            
-            # No podemos ejecutar el pipeline real sin ee, pero validamos la lógica
-            # La prueba de integración con remote requeriría un mock mas completo de ee.
+        # Ejecutar pipeline
+        procesar_datos("remote", start_date, end_date)
+        
+        # Verificaciones
+        assert (processed_dir / "processed_20260101_20260201.parquet").exists()
+        assert not any(sample_dir.iterdir())
+
