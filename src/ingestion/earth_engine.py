@@ -163,20 +163,15 @@ def _matriz_por_fecha(
         if len(imgs) == 1:
             mosaico = imgs[0]
         else:
-            class MockCollection:
-                def __init__(self, lst):
-                    self.lst = lst
-                def mean(self):
-                    return self.lst[0]
-            col_imgs = MockCollection(imgs)
+            col_imgs = ee.ImageCollection(imgs)
             mosaico = col_imgs.mean()
 
-        matriz = _muestrear_por_celdas(mosaico, grilla, geom_aoi)
-        # Solo registrar la fecha si efectivamente tiene al menos un píxel con datos válidos
+        matriz = _muestrear_por_celdas(mosaico, grilla, geom_aoi, fecha_str=fecha.isoformat())
         if not np.isnan(matriz).all():
             resultado[fecha] = matriz
 
     return resultado
+
 
 
 def descargar_rango(
@@ -185,7 +180,7 @@ def descargar_rango(
     out_dir: Path | str = MUESTRA_DIR,
     funcion_ee: Callable[[str], ee.ImageCollection] | None = None,
 ) -> dict:
-    """Descarga un rango de fechas de TROPOMI (ej. sep-nov 2026) y guarda muestra única + metadatos en data/sample.
+    """Descarga un rango de fechas de TROPOMI y guarda muestra única + metadatos en data/sample.
 
     Devuelve un diccionario con el reporte consolidado.
     """
@@ -211,29 +206,7 @@ def descargar_rango(
         .filterBounds(geometria)
     )
 
-    imagenes = coleccion.toList(coleccion.size()).getInfo()
-    por_fecha: dict[date, list[ee.Image]] = {}
-    for item in imagenes:
-        props = item.get("properties", {})
-        ts_ms = props.get("system:time_start")
-        if ts_ms is None:
-            continue
-        fecha = datetime.fromtimestamp(ts_ms / 1000, tz=UTC).date()
-        imagen = ee.Image(item["id"]).select(BANDA_CH4)
-        por_fecha.setdefault(fecha, []).append(imagen)
-
-    datos_por_fecha: dict[date, np.ndarray] = {}
-    for fecha, imgs in sorted(por_fecha.items()):
-        if len(imgs) == 1:
-            mosaico = imgs[0]
-        else:
-            col_imgs = ee.ImageCollection(imgs)
-            mosaico = col_imgs.mean()
-
-        matriz = _muestrear_por_celdas(mosaico, grilla, geometria, fecha_str=fecha.isoformat())
-        if not np.isnan(matriz).all():
-            datos_por_fecha[fecha] = matriz
-
+    datos_por_fecha = _matriz_por_fecha(coleccion, grilla, geometria)
     df = armar_dataframe_grilla(datos_por_fecha, grilla, banda_nombre="xch4_ppb")
 
     out_dir = Path(out_dir)
@@ -251,7 +224,6 @@ def descargar_rango(
         else {}
     )
 
-    # Celdas con al menos MIN_OBS observaciones
     obs_por_celda = df.groupby("cell_id")["date"].nunique() if not df.empty else pd.Series(dtype=int)
     celdas_min_obs = int((obs_por_celda >= _get_min_obs()).sum())
 
@@ -315,6 +287,7 @@ def descargar_rango(
         "tamano_mb": round(tam_mb, 3),
     }
     return reporte
+
 
 
 def _get_min_obs() -> int:
