@@ -105,6 +105,11 @@ if GRID_RES_DEG <= 0:
 
 # Umbrales de anomalía y ranking
 Z_THRESHOLD = _get_float("Z_THRESHOLD", 2.0)
+# Supuesto: mínimo de celdas en un día para calcular z
+MIN_CELLS_DAY = _get_int("MIN_CELLS_DAY", 30)
+if MIN_CELLS_DAY <= 0:
+    raise ConfigError(f"MIN_CELLS_DAY={MIN_CELLS_DAY} debe ser positivo.")
+
 MIN_OBS = _get_int("MIN_OBS", 20)
 if MIN_OBS <= 0:
     raise ConfigError(f"MIN_OBS={MIN_OBS} debe ser positivo.")

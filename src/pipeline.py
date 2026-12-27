@@ -8,8 +8,22 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.config import DATA_SOURCE, DATE_END_PARSED, DATE_START_PARSED
+from src.config import (
+    AOI_MAX_LAT,
+    AOI_MAX_LON,
+    AOI_MIN_LAT,
+    AOI_MIN_LON,
+    DATA_SOURCE,
+    DATE_END_PARSED,
+    DATE_START_PARSED,
+    GRID_RES_DEG,
+    MIN_CELLS_DAY,
+    MIN_OBS,
+    Z_THRESHOLD,
+)
+from src.features.analisis import calcular_anomalias_diarias, calcular_persistencia
 from src.ingestion.earth_engine import descargar_rango
+from src.ingestion.grilla import Grilla
 
 # Logger configurado
 logger = logging.getLogger(__name__)
@@ -78,17 +92,33 @@ def procesar_datos(source: str, start: date, end: date) -> None:
                 f"Disponible: {desde} a {hasta}"
             )
 
-    # Guardar en processed
+    if valid_data.empty:
+        return
+
+    # Anomalías y persistencia
+    grilla = Grilla(
+        res_deg=GRID_RES_DEG,
+        lat_min=AOI_MIN_LAT,
+        lat_max=AOI_MAX_LAT,
+        lon_min=AOI_MIN_LON,
+        lon_max=AOI_MAX_LON,
+    )
+    daily = calcular_anomalias_diarias(
+        valid_data, grilla.n_filas * grilla.n_columnas, MIN_CELLS_DAY
+    )
+    zonas = calcular_persistencia(daily, Z_THRESHOLD, MIN_OBS)
+
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    out_file = PROCESSED_DIR / f"processed_{start.strftime('%Y%m%d')}_{end.strftime('%Y%m%d')}.parquet"
-    valid_data.to_parquet(out_file, index=False)
-    
+    sufijo = f"{start:%Y%m%d}_{end:%Y%m%d}.parquet"
+    daily.to_parquet(PROCESSED_DIR / f"daily_{sufijo}", index=False)
+    zonas.to_parquet(PROCESSED_DIR / f"zones_{sufijo}", index=False)
+
     logger.info("Pipeline completado.")
     logger.info(f"Fuente: {source}")
-    logger.info(f"Filas: {len(valid_data)}")
-    logger.info(f"Fechas con datos: {valid_data['date'].nunique()}")
-    logger.info(f"Rango fechas: {valid_data['date'].min()} a {valid_data['date'].max()}")
-    logger.info(f"Celdas únicas: {valid_data['cell_id'].nunique()}")
+    logger.info(f"Filas: {len(daily)}")
+    logger.info(f"Fechas con datos: {daily['date'].nunique()}")
+    logger.info(f"Fechas con z válido: {daily.loc[daily['z'].notna(), 'date'].nunique()}")
+    logger.info(f"Celdas con datos suficientes: {int(zonas['datos_suficientes'].sum())}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Pipeline de datos de metano")
