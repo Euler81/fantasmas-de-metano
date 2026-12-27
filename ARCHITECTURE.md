@@ -16,7 +16,7 @@ zones (una fila por celda y período): cell_id, n_obs, intensity, persistence, c
 - Día anómalo: z > Z_THRESHOLD
 - persistence = días anómalos / días válidos
 - intensity = mediana de z en días anómalos, recortada a [0, 5] y dividida por 5 (0 si no hay)
-- coverage = días válidos / días del período
+- coverage = días válidos / días entre la primera y última fecha de los datos, incluidas.
 - infra_proximity = max(0, 1 - distancia_km / 20)
 - score = 0.35*intensity + 0.35*persistence + 0.20*coverage + 0.10*infra_proximity
 - Celdas con menos de MIN_OBS quedan "sin datos suficientes" y fuera del ranking.

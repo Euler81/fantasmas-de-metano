@@ -22,6 +22,7 @@ from src.config import (
     Z_THRESHOLD,
 )
 from src.features.analisis import calcular_anomalias_diarias, calcular_persistencia
+from src.features.ranking import calcular_ranking
 from src.ingestion.earth_engine import descargar_rango
 from src.ingestion.grilla import Grilla
 
@@ -107,11 +108,13 @@ def procesar_datos(source: str, start: date, end: date) -> None:
         valid_data, grilla.n_filas * grilla.n_columnas, MIN_CELLS_DAY
     )
     zonas = calcular_persistencia(daily, Z_THRESHOLD, MIN_OBS)
+    ranking = calcular_ranking(daily, zonas, Z_THRESHOLD)
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     sufijo = f"{start:%Y%m%d}_{end:%Y%m%d}.parquet"
     daily.to_parquet(PROCESSED_DIR / f"daily_{sufijo}", index=False)
     zonas.to_parquet(PROCESSED_DIR / f"zones_{sufijo}", index=False)
+    ranking.to_parquet(PROCESSED_DIR / f"ranking_{sufijo}", index=False)
 
     logger.info("Pipeline completado.")
     logger.info(f"Fuente: {source}")

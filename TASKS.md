@@ -8,8 +8,8 @@
 - [x] Probar la combinación de órbitas sobre el código real (con simulación de Earth Engine)
 - [x] src/pipeline.py con --source sample|remote
 ## Fase 2: análisis
-- [ ] Grilla, anomalías y persistencia (test: pico sintético, NaN, MAD = 0)
-- [ ] Ranking (test: puntaje entre 0 y 1, celdas sin datos excluidas)
+- [x] Grilla, anomalías y persistencia (test: pico sintético, NaN, MAD = 0)
+- [x] Ranking (test: puntaje entre 0 y 1, celdas sin datos excluidas)
 ## Fase 3: producto
 - [ ] Tablero con mapa, serie, ranking, cobertura y CSV
 - [ ] Capa de infraestructura

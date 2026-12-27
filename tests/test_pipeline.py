@@ -27,7 +27,7 @@ def test_pipeline_sample_integration(tmp_path):
         procesar_datos("sample", date(2026, 1, 1), date(2027, 1, 1))
         
         out_files = list(processed_dir.glob("*.parquet"))
-        assert len(out_files) == 2  # daily y zones
+        assert len(out_files) == 3  # daily, zones, ranking
 
 def test_pipeline_fails_on_duplicates(tmp_path):
     sample_dir = tmp_path / "data" / "sample"
@@ -101,6 +101,8 @@ def test_pipeline_remote_uses_raw(tmp_path):
         
         # Verificaciones
         assert (processed_dir / "daily_20260101_20260201.parquet").exists()
+        assert (processed_dir / "zones_20260101_20260201.parquet").exists()
+        assert (processed_dir / "ranking_20260101_20260201.parquet").exists()
         # Verificar que solo leyó el archivo nuevo
         processed_df = pd.read_parquet(processed_dir / "daily_20260101_20260201.parquet")
         assert len(processed_df) == 1
