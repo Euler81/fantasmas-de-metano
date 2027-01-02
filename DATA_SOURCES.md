@@ -13,3 +13,6 @@
 
 - Validación externa opcional: UNEP IMEO, Carbon Mapper, EMIT.
 - SAOCOM es radar y no mide metano.
+
+## Pozos
+Secretaría de Energía, "Capítulo IV - Pozos" (datos.energia.gob.ar), CC BY 4.0. Recorte del área en data/external, sin nombres de empresas.

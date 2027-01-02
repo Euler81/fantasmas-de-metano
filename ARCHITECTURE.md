@@ -33,3 +33,6 @@ No reemplaza al score principal, sirve como segunda opinión.
 MBSP = (c*B12 - B11) / B11, con c ajustado sin ordenada entre B12 y B11.
 MBMP = MBSP(fecha) - MBSP(referencia). Valores negativos sugieren absorción.
 Contrastar con viento ERA5 e imagen visible. No cuantificar.
+
+## Cercanía a pozos
+infra_proximity = max(0, 1 - distancia_km / 10), desde el centro de la celda al pozo más cercano (todos los estados). Peso 0.10. Sin el archivo de pozos se divide el resto por 0.90. La distancia de referencia es un supuesto sin validar.

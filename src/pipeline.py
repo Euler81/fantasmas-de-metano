@@ -33,6 +33,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 PROCESSED_DIR = Path("data/processed")
 SAMPLE_DIR = Path("data/sample")
 RAW_DIR = Path("data/raw")
+POZOS_PATH = Path("data/external/pozos_procesados.parquet")
 
 def procesar_datos(source: str, start: date, end: date) -> None:
     """Procesa los datos según la fuente configurada."""
@@ -108,7 +109,10 @@ def procesar_datos(source: str, start: date, end: date) -> None:
         valid_data, grilla.n_filas * grilla.n_columnas, MIN_CELLS_DAY
     )
     zonas = calcular_persistencia(daily, Z_THRESHOLD, MIN_OBS)
-    ranking = calcular_ranking(daily, zonas, Z_THRESHOLD)
+    pozos = pd.read_parquet(POZOS_PATH) if POZOS_PATH.exists() else None
+    if pozos is None:
+        logger.warning(f"Sin archivo de pozos ({POZOS_PATH}): puntaje sin cercanía.")
+    ranking = calcular_ranking(daily, zonas, Z_THRESHOLD, pozos=pozos)
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     sufijo = f"{start:%Y%m%d}_{end:%Y%m%d}.parquet"

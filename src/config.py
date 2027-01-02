@@ -25,6 +25,8 @@ def _get_str(key: str, default: str | None = None) -> str | None:
 
 
 MIN_ANOMALOUS_DAYS = 3
+# Supuesto sin validar: distancia a la que la cercanía a un pozo deja de sumar
+INFRA_REF_KM = 10.0
 
 
 def _get_float(key: str, default: float) -> float:

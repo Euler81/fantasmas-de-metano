@@ -92,6 +92,8 @@ for f in ranking.iloc[::-1].itertuples():  # las primeras se dibujan encima
             f"Intensidad {f.intensity:.3f} · Persistencia {f.persistence:.3f} · "
             f"Cobertura {f.coverage:.3f}<br>Días anómalos {f.n_anomalous} de {f.n_obs}<br>"
             f"Rareza (IA): {getattr(f, 'model_score', 0):.3f} (una celda puede ser rara por variar mucho, sin tener señales altas repetidas)"
+            + (f"<br>Pozo más cercano {f.nearest_well_km:.1f} km · en la celda {f.wells_in_cell}"
+               if hasattr(f, "nearest_well_km") else "")
         ),
     ).add_to(mapa)
 escala.add_to(mapa)
@@ -106,6 +108,10 @@ columnas = {
     "persistence": "Persistencia", "coverage": "Cobertura", "score": "Puntaje",
     "model_score": "Rareza (IA)",
 }
+if "nearest_well_km" in ranking.columns:
+    columnas["nearest_well_km"] = "Pozo más cercano (km)"
+    columnas["wells_in_cell"] = "Pozos en la celda"
+    st.caption("Pozos: Secretaría de Energía, CC BY 4.0. La cercanía no confirma una emisión.")
 tabla = ranking[list(columnas)].rename(columns=columnas)
 st.dataframe(tabla.round(3), hide_index=True, width="stretch")
 st.caption("Rareza (IA): puntaje continuo; mayor valor = más inusual (puede variar mucho, sin tener señales altas repetidas).")
