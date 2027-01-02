@@ -18,6 +18,7 @@ def test_ranking_logic():
         "cell_id": [1, 2],
         "n_obs": [10, 5],
         "persistence": [1.0, 0.0],
+        "std_z": [1.0, 0.1],
         "datos_suficientes": [True, True]
     })
     
@@ -37,6 +38,7 @@ def test_ranking_excluye_insuficientes():
         "cell_id": [1, 2],
         "n_obs": [10, 5],
         "persistence": [1.0, 0.0],
+        "std_z": [1.0, 0.1],
         "datos_suficientes": [True, False]
     })
     daily = pd.DataFrame({"cell_id": [1]*10, "date": pd.date_range("2026-01-01", periods=10), "z": [0]*10})
@@ -56,6 +58,7 @@ def test_ranking_min_days():
         "cell_id": [1, 2],
         "n_obs": [10, 10],
         "persistence": [0.3, 0.2],
+        "std_z": [0.5, 0.1],
         "datos_suficientes": [True, True]
     })
     res = calcular_ranking(daily, zonas, 2.0)

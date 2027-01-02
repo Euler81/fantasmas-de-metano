@@ -29,6 +29,7 @@ def calcular_persistencia(daily: pd.DataFrame, z_threshold: float, min_obs: int)
     d = daily.assign(anomalo=daily["z"] > z_threshold)
     agg = {"n_obs": ("z", "count"), "n_anomalous": ("anomalo", "sum")}
     agg.update({c: (c, "first") for c in ("lat", "lon") if c in d.columns})
+    agg.update({"std_z": ("z", "std")})
     zonas = d.groupby("cell_id").agg(**agg).reset_index()
     zonas["datos_suficientes"] = zonas["n_obs"] >= min_obs
     zonas["persistence"] = (zonas["n_anomalous"] / zonas["n_obs"]).where(

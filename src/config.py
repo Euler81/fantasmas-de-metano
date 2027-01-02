@@ -116,3 +116,7 @@ if MIN_CELLS_DAY <= 0:
 MIN_OBS = _get_int("MIN_OBS", 20)
 if MIN_OBS <= 0:
     raise ConfigError(f"MIN_OBS={MIN_OBS} debe ser positivo.")
+
+# Semilla para el modelo de IA
+ISOLATION_FOREST_SEED = _get_int("ISOLATION_FOREST_SEED", 42)
+

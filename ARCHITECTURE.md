@@ -24,7 +24,10 @@ zones (una fila por celda y período): cell_id, n_obs, intensity, persistence, c
 Los pesos son una propuesta: probar su sensibilidad.
 
 ## IA
-Isolation Forest sobre intensity, persistence y variabilidad, como segunda opinión. No reemplaza al score.
+Isolation Forest sobre intensity, persistence y std_z (semilla: `ISOLATION_FOREST_SEED`).
+Calcula un puntaje de "Rareza (IA)" como el negativo del `score_samples` del modelo, donde valores mayores indican celdas más inusuales.
+El resultado es un valor continuo, útil para detectar celdas que varían mucho (alta desviación estándar en z) aunque no tengan señales altas repetidas.
+No reemplaza al score principal, sirve como segunda opinión.
 
 ## Detalle Sentinel-2 (MBMP, Varon et al. 2021)
 MBSP = (c*B12 - B11) / B11, con c ajustado sin ordenada entre B12 y B11.

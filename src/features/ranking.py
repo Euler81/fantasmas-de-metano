@@ -4,6 +4,7 @@ from __future__ import annotations
 import pandas as pd
 
 from src.config import MIN_ANOMALOUS_DAYS
+from src.models.ia import entrenar_modelo_ia
 
 
 def calcular_ranking(daily: pd.DataFrame, zonas: pd.DataFrame, z_threshold: float) -> pd.DataFrame:
@@ -26,4 +27,5 @@ def calcular_ranking(daily: pd.DataFrame, zonas: pd.DataFrame, z_threshold: floa
     res["score"] = (
         0.35 * res["intensity"] + 0.35 * res["persistence"] + 0.20 * res["coverage"]
     ) / 0.90
+    res["model_score"] = entrenar_modelo_ia(res)
     return res.sort_values(["score", "cell_id"], ascending=[False, True], ignore_index=True)
